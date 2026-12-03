@@ -1,0 +1,49 @@
+# Per-environment config (account IDs, emails): only example.yaml is versioned
+infra/config/*.yaml
+!infra/config/example.yaml
+.env
+.env.*
+!.env.example
+
+# Generated dataset and eval caches
+eval/dataset/
+eval/.cache/
+eval/reports/*
+!eval/reports/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# CDK
+cdk.out/
+cdk.context.json
+infra/build/
+
+# Node / portal
+node_modules/
+portal/dist/
+*.local
+
+# OS / editors / logs
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Synthetic files of the curl demo (regenerated with make demo-files)
+examples/curl-demo/files/
+examples/curl-demo/last-result.json
+
+# Local agent plans, reviews and session notes (contain local paths)
+.agents/
+.kiro/
+.threatmodel/

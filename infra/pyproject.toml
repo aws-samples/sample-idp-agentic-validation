@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# CDK app (Python).
+[project]
+name = "docval-infra"
+version = "0.1.0"
+description = "CDK infrastructure of doc-validator and per-environment config loading"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "aws-cdk-lib==2.275.0",
+    "cdk-nag==3.0.2",
+    "constructs==10.8.1",
+    "docval",
+    "pydantic==2.12.3",
+    "pyyaml==6.0.3",
+]
+
+[tool.uv.sources]
+docval = { workspace = true }
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["docval_infra"]

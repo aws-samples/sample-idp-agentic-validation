@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0
+# Example catalog (synthetic). The real catalog is edited in the admin portal (DynamoDB).
+# Keys can be camelCase (API) or snake_case (Python).
+types:
+  - id: IDENTIFICATION
+    labels: { es: Documento de identidad, en: Identity document }
+    description:
+      es: Documento oficial con foto que identifica a una persona (cédula, pasaporte o licencia).
+      en: Official photo document that identifies a person (ID card, passport or driver license).
+    indicators: [foto del titular, número de documento, fecha de nacimiento, fecha de vencimiento]
+    allowsMultiple: true
+    extractionFields:
+      - { name: documentNumber, description: Número del documento de identidad }
+      - { name: expirationDate, description: Fecha de vencimiento, type: date }
+
+  - id: ACCOUNT_STATEMENT
+    labels: { es: Extracto bancario, en: Bank account statement }
+    description:
+      es: Extracto mensual de una cuenta bancaria con saldos y movimientos.
+      en: Monthly bank account statement with balances and transactions.
+    indicators: [nombre del banco, número de cuenta, período, saldo inicial, saldo final]
+    allowsMultiple: true
+    extractionFields:
+      - { name: bankName, description: Nombre del banco emisor }
+      - { name: period, description: Período del extracto }
+      - { name: closingBalance, description: Saldo final del período, type: number }
+
+  - id: FINANCIAL_STATEMENT
+    labels: { es: Estados financieros, en: Financial statements }
+    description:
+      es: Balance general y estado de resultados de una empresa o persona.
+      en: Balance sheet and income statement of a company or person.
+    indicators: [activos, pasivos, patrimonio, ingresos, gastos]
+    acceptedAlternatives: [AUDIT_REPORT]
+    extractionFields:
+      - { name: fiscalYear, description: Año o período fiscal reportado }
+      - { name: totalAssets, description: Total de activos, type: number }
+
+  - id: AUDIT_REPORT
+    labels: { es: Informe de auditoría, en: Audit report }
+    description:
+      es: Informe de un auditor independiente con su opinión sobre los estados financieros.
+      en: Independent auditor's report with an opinion on the financial statements.
+    indicators: [opinión del auditor, firma de auditores, período auditado, normas de auditoría]
+    extractionFields:
+      - { name: auditor, description: Firma o persona que realizó la auditoría }
+      - { name: period, description: Período auditado }
+      - { name: opinion, description: "Tipo de opinión: limpia, con salvedades, adversa o abstención" }
+
+  - id: MEETING_MINUTES
+    labels: { es: Minuta de sesión, en: Meeting minutes }
+    description:
+      es: Acta de una reunión o sesión con asistentes, temas tratados y acuerdos.
+      en: Record of a meeting or session with attendees, topics and decisions.
+    indicators: [fecha de la sesión, lista de asistentes, orden del día, acuerdos, firmas]
+    allowsMultiple: true
+    extractionFields:
+      - { name: sessionDate, description: Fecha de la sesión, type: date }
+      - { name: attendees, description: Personas que asistieron, type: list }
+      - { name: decisions, description: Acuerdos o decisiones tomadas, type: list }
+
+  - id: SUPPLIER_REGISTRATION
+    labels: { es: Registro de proveedor, en: Supplier registration }
+    description:
+      es: Formulario de registro de proveedores con los datos de la empresa y su representante legal.
+      en: Supplier registration form with the company data and its legal representative.
+    indicators: [razón social, identificación tributaria, representante legal, firma del representante]
+    extractionFields:
+      - { name: taxId, description: Número de identificación tributaria de la empresa }
+      - { name: legalRepresentative, description: Nombre del representante legal }

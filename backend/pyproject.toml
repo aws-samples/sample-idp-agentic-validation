@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+[project]
+name = "docval"
+version = "0.1.0"
+description = "White-label document validation core: FastGate, agent with extraction, API handlers"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "boto3==1.40.55",
+    "numpy==2.3.4",
+    "pillow==13.0.0",
+    "pydantic==2.12.3",
+    "pyjwt[crypto]==2.15.1",  # OIDC Lambda authorizer (RS256 + JWKS)
+    "pypdfium2==4.30.0",
+    "pyyaml==6.0.3",
+    # Only the agent uses it (docval.agent, imported lazily). The FastGate Lambda does not ship it.
+    "strands-agents==1.64.0",
+]
+
+[project.scripts]
+docval = "docval.cli:main"
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/docval"]

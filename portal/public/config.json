@@ -1,0 +1,5 @@
+{
+  "apiUrl": "/api",
+  "useMocks": true,
+  "cognito": { "userPoolId": "", "clientId": "", "domain": "" }
+}

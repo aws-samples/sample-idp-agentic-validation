@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0
+# Example configuration. Copy it to infra/config/<env>.yaml (NOT versioned) and adjust it.
+# The service IdP (existing Cognito pool or Auth0) is chosen later in the admin portal.
+account: "123456789012"        # target account id (12 digits, quoted): works as a guard
+region: us-east-1
+prefix: docval-dev             # prefix of EVERY resource and stack
+# aws_profile: my-profile      # default profile for the Makefile (AWS_PROFILE wins)
+language: es                   # language of messages and agent summaries (es | en)
+bedrock:
+  validation_model: us.anthropic.claude-sonnet-4-5-20250929-v1:0   # agent (inference profile)
+  embedding_model: amazon.titan-embed-text-v2:0                    # Knowledge Base
+  embedding_dimensions: 1024
+storage:
+  retention_days: 30           # uploaded PDFs are deleted after 30 days
+  record_ttl_days: 90          # request records in DynamoDB
+  max_upload_bytes: 104857600  # S3 enforces it in the presigned POST (content-length-range); max 100 MiB
+  cors_allowed_origins:        # client front ends that upload with presigned forms (no wildcards)
+    - https://portal.example.com
+    - http://localhost:5173    # Vite dev server of the admin portal
+  # work_retention_days: 7     # intermediate results (work/); default min(7, retention_days)
+  removal: retain              # retain | destroy (sandbox only: data is deleted with cdk destroy)
+pipeline:
+  enabled: false               # true: `make deploy` only creates the pipeline (make pipeline-push)
+  source: s3                   # s3 | codeconnections | codecommit
+  branch: main
+  s3_object_key: source/doc-validator.zip
+  ci_bucket_kms: false         # true: customer managed KMS key (rotation on) for the CI artifact bucket
+eval:
+  primary_threshold: 0.95      # minimum no-content detection to deploy
+api:
+  throttle_rate: 10
+  throttle_burst: 20
+  # authorizer_reserved_concurrency: 50   # optional cap of parallel authorizer runs (default: none)
+waf:
+  enabled: true
+  rate_limit_per_5min: 1000
+  managed_rules: true
+auth:                          # deployer allowlist of the service IdP (the admin API cannot edit it)
+  allowed_issuers: []          # [] = any issuer: WARN in env `dev`, FAIL elsewhere. Full https issuers, no wildcards, e.g.:
+  #  - https://cognito-idp.us-east-1.amazonaws.com/us-east-1_EXAMPLE   # Cognito pool
+  #  - https://tenant.example.auth0.com/                               # Auth0 tenant
+  allowed_token_hosts: []      # only custom Cognito domains (<name>.auth.<pool-region>.amazoncognito.com needs none)
+  restrict_secret_access: false   # true: resource policy on the IdP secret (only the admin-auth role + the list below)
+  secret_allowed_role_arns: []    # e.g. the pipeline VerifyAuth role: arn:aws:iam::123456789012:role/my-verify-auth-role
+admin:
+  group: admins                # Cognito group allowed in the admin portal
+  mfa: optional                # optional | required (TOTP). Recommended: required (see README)
+processing:
+  map_concurrency: 4
+  default_seconds_per_document: 20
+  screen_on_upload: true
+  min_type_confidence: 0.6     # below it the document goes to NEEDS_REVIEW
+  max_documents_per_client_per_day: 1000   # per client id and UTC day; 0 or null = unlimited
+  # fastgate_reserved_concurrency: 10   # optional cap of parallel FastGate runs (default: none)
+fastgate:                      # no-AI detection; see backend/src/docval/fastgate/settings.py
+  max_pages: 50
+  min_words: 5
+events:
+  example_channels: [ses, whatsapp, sms, api]   # one example rule per channel (no target)
+  audit_retention_days: 90     # rule idp-audit → CloudWatch Logs (KMS encrypted)
+  restrict_publishers: true    # bus policy: only the processing Lambdas may call PutEvents
+  publisher_role_arns: []      # extra IAM roles allowed to publish, e.g. arn:aws:iam::123456789012:role/my-publisher
+iam:
+  permission_boundary: false   # true = boundary on every Lambda role (try it in a sandbox first)
+alerts:                        # optional: SNS topic, EventBridge rules and CloudWatch alarms
+  enabled: false               # true creates the alerts stack
+  # topic_arn: arn:aws:sns:us-east-1:123456789012:my-topic   # your own topic (must allow events and cloudwatch to publish)
+  # email: ops@example.com     # subscription of the topic created here (excludes topic_arn)
+  parameter_change_rule: true  # alert when the IdP SSM parameter changes
+  secret_read_rule: true       # alert when the IdP secret is read by a non-allowed role
+  secret_read_allowed_role_arns: []   # e.g. the pipeline VerifyAuth role
+  authorizer_errors_per_5min: 5
+  api_4xx_per_5min: 100
+  waf_blocked_per_5min: 100
+  executions_started_per_hour: 200
+  bedrock_throttles_per_5min: 1
+  put_events_failures_per_5min: 1
+  # monthly_budget_usd: 50     # AWS Budget (80% and 100% to alerts.email)
+cloudtrail:
+  create: false                # true: trail + private bucket (only if the account has no trail)
+  retention_days: 365
+knowledge_base:
+  enabled: true                # Bedrock KB (S3 Vectors) with the samples of each type
+portal:
+  enabled: true                # admin portal (private S3 + CloudFront OAC)
+  writer_role_arns: []         # non-empty: only these roles may write outside branding/* in the portal bucket
+  # api_host: abc123.execute-api.us-east-1.amazonaws.com   # exact API host for the CSP (after the first deploy)
+examples:
+  enabled: false               # examples/notification-consumer (rule + Lambda with a TODO)
+tags: {}

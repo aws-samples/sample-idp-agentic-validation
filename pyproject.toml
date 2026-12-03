@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+# Root of the uv workspace (virtual: not an installable package).
+# Members: backend (core library + Lambdas), infra (CDK), eval (negatives generator + runner).
+[project]
+name = "doc-validator-workspace"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["backend", "infra", "eval"]
+
+[dependency-groups]
+dev = [
+    "moto[dynamodb,events,s3,ssm,secretsmanager]==5.2.5",
+    "pip-audit==2.10.1",
+    "pytest==9.0.3",
+    "reportlab==4.4.4",  # synthetic PDFs for tests and the eval generator
+    "ruff==0.14.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["cdk.out", "portal", "infra/build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Spanish characters in messages and comments
+
+[tool.ruff.lint.isort]
+known-first-party = ["docval", "docval_infra", "eval"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "S311", "E501"]  # asserts, deterministic random, dummy creds
+"scripts/**" = ["S603", "S607", "S311"]            # subprocess with known binaries; demo data
+"eval/**" = ["S311", "S101", "E501", "RUF028", "E731"]  # deterministic synthetic data generator
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "infra/tests", "eval/tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+markers = [
+    "aws: needs real AWS credentials and services (run on demand)",
+]
