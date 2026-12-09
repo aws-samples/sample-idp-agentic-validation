@@ -7,7 +7,7 @@ prefix: docval-dev             # prefix of EVERY resource and stack
 # aws_profile: my-profile      # default profile for the Makefile (AWS_PROFILE wins)
 language: es                   # language of messages and agent summaries (es | en)
 bedrock:
-  validation_model: us.anthropic.claude-sonnet-4-5-20250929-v1:0   # agent (inference profile)
+  validation_model: us.anthropic.claude-sonnet-5-5   # agent (inference profile)
   embedding_model: amazon.titan-embed-text-v2:0                    # Knowledge Base
   embedding_dimensions: 1024
 storage:
